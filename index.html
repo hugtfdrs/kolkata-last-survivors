@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0f14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Kolkata: The Last Survivors — Low-Poly 3D</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <!-- INTRO STORYBOARD CUTSCENE -->
+  <div id="intro-screen" class="intro-screen">
+    <canvas id="intro-canvas" class="intro-canvas"></canvas>
+    <div class="intro-scrim-soft"></div>
+    <div class="intro-top">
+      <span class="brand-badge">বেহালা · সন্ধ্যা ৬:৪২ · PROLOGUE</span>
+      <button id="skip-intro-btn" class="btn-secondary">SKIP INTRO →</button>
+    </div>
+    <div id="intro-center" class="intro-center">
+      <p class="eyebrow">ANIMATED STORY INTRO · BENGALI VOICEOVER &amp; BGM</p>
+      <h1 id="intro-title">KOLKATA:<br><em>THE LAST SURVIVORS</em></h1>
+      <button id="start-intro-btn" class="btn-play">▶ PLAY INTRO MOVIE</button>
+      <small class="intro-subhint">Sound ON recommended · Full Bengali voiceover, SFX &amp; BGM</small>
+    </div>
+    <div id="intro-dialogue" class="intro-dialogue hidden">
+      <div class="dlg-speaker">
+        <b id="dlg-name">SUVANKAR</b>
+        <span id="dlg-role">BEHALA · CLASS 12</span>
+      </div>
+      <p class="dlg-bn" id="dlg-bn">...</p>
+      <p class="dlg-en" id="dlg-en">...</p>
+      <div class="dlg-progress"><i id="dlg-bar"></i></div>
+    </div>
+  </div>
+
+  <!-- LOBBY: CHARACTER -> MODE -> MAP / CHAPTER -->
+  <div id="lobby-screen" class="lobby-screen hidden">
+    <div class="lobby-bg"></div>
+    <div class="lobby-scrim"></div>
+
+    <div class="lobby-container">
+      <header class="lobby-header">
+        <div class="lobby-brand">
+          <div class="brand-badge">কলকাতা বাঁচাও</div>
+          <h1>KOLKATA<span>LOW-POLY 3D SURVIVAL</span></h1>
+        </div>
+        <div class="lobby-actions-top">
+          <span class="scrap-pill" id="lobby-scrap">₹ 0</span>
+          <button id="replay-intro-btn" class="btn-secondary btn-xs">INTRO</button>
+          <button id="lobby-mute-btn" class="icon-btn" title="Toggle Audio" aria-label="Toggle Audio">🔊</button>
+        </div>
+      </header>
+
+      <main class="lobby-grid">
+        <section class="lobby-col lobby-primary">
+          <div class="hero-banner">
+            <p class="eyebrow">BEHALA → DHARMATALA · 10 STORY CHAPTERS</p>
+            <h2>SELECT MODE<br><em>&amp; DISTRICT</em></h2>
+            <div class="mode-tabs">
+              <button id="tab-story" class="tab-btn active">📖 STORY MODE (10 CH.)</button>
+              <button id="tab-dm" class="tab-btn">☠ DEATHMATCH (6 MAPS)</button>
+            </div>
+            <div class="cta-row">
+              <button id="play-btn" class="btn-play">▶ START GAME</button>
+              <div class="quick-stats">
+                <span id="selected-summary">CH.01 BEHALA · SUVANKAR · NORMAL</span>
+                <small id="best-score-label">BEST: 0 · CH. REACHED: 1/10</small>
+              </div>
+            </div>
+          </div>
+
+          <div id="story-panel" class="picker-block">
+            <div class="picker-head"><span>STORY CHAPTERS (BEHALA → ESPLANADE)</span><small>Complete Ch.6 to unlock Srijeeta</small></div>
+            <div id="chapter-grid" class="chapter-grid"></div>
+          </div>
+
+          <div id="dm-panel" class="picker-block hidden">
+            <div class="picker-head"><span>DEATHMATCH DISTRICTS</span><small>Endless waves · Boss spawns</small></div>
+            <div id="map-grid" class="map-grid"></div>
+          </div>
+        </section>
+
+        <aside class="lobby-col lobby-secondary">
+          <div class="picker-block glass-panel">
+            <div class="picker-head"><span>3D HERO · WEAPON · WARDROBE</span><small>Drag to rotate 360°</small></div>
+            <div class="studio-wrap">
+              <canvas id="studio-canvas"></canvas>
+              <span class="studio-hint">⇄ DRAG TO ROTATE</span>
+            </div>
+            <div class="outfit-tabs">
+              <button id="outfit-classical" class="diff-btn active">BENGALI CLASSICAL</button>
+              <button id="outfit-western" class="diff-btn">MODERN WESTERN</button>
+            </div>
+            <div class="picker-head" style="margin-top:6px"><span>WEAPON SELECT</span><small id="weapon-label">Wrapped Cricket Bat</small></div>
+            <div id="weapon-grid" class="weapon-grid"></div>
+          </div>
+
+          <div class="picker-block glass-panel">
+            <div class="picker-head"><span>SQUAD / MULTIPLAYER</span><small>1–4 Players</small></div>
+            <div class="outfit-tabs">
+              <button id="squad-solo" class="diff-btn active">SOLO + 3 AI BOTS</button>
+              <button id="squad-lan" class="diff-btn">LAN 4P CO-OP</button>
+            </div>
+            <div id="lan-box" class="lan-box hidden">
+              <input id="lan-url" type="text" placeholder="ws://192.168.1.5:8080" value="ws://127.0.0.1:8080" />
+              <button id="lan-connect-btn" class="shop-buy-btn">CONNECT</button>
+              <small id="lan-status">Run <code>npm run lan</code> on host PC for 4-player Wi-Fi co-op</small>
+            </div>
+          </div>
+
+          <div class="picker-block glass-panel">
+            <div class="picker-head"><span>SURVIVOR SELECT (6 HEROES)</span><small>4 Core · 2 Exclusive</small></div>
+            <div id="char-grid" class="char-grid"></div>
+          </div>
+
+          <div class="picker-block glass-panel">
+            <div class="picker-head"><span>DIFFICULTY</span></div>
+            <div id="diff-grid" class="diff-grid">
+              <button class="diff-btn" data-diff="casual">CASUAL</button>
+              <button class="diff-btn active" data-diff="normal">NORMAL</button>
+              <button class="diff-btn" data-diff="hard">HARD</button>
+              <button class="diff-btn" data-diff="nightmare">NIGHTMARE</button>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <!-- GAME CANVAS & HUD -->
+  <div id="game-root" class="game-root hidden">
+    <canvas id="game-canvas"></canvas>
+    <div class="vignette"></div>
+    <div id="damage-flash" class="damage-flash"></div>
+    <div id="adrenaline-flash" class="adrenaline-flash"></div>
+
+    <!-- Top HUD -->
+    <header class="hud-top">
+      <div class="hud-chip brand-chip">
+        <b id="hud-map">BEHALA</b>
+        <small id="hud-mode">CH.01</small>
+      </div>
+      <div class="hud-chip wave-chip">
+        <small>THREAT</small>
+        <b id="wave-label">WAVE 01</b>
+      </div>
+      <div class="hud-chip score-chip">
+        <small>KILLS · ₹</small>
+        <b id="score-label">0 · ₹0</b>
+      </div>
+      <div class="hud-top-btns">
+        <button id="touch-toggle-btn" class="hud-icon-btn" title="Toggle Touch Controls" aria-label="Toggle Touch Controls">🎮</button>
+        <button id="mute-btn" class="hud-icon-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+        <button id="pause-btn" class="hud-icon-btn" title="Pause" aria-label="Pause">❚❚</button>
+      </div>
+    </header>
+
+    <!-- Boss Health Bar -->
+    <div id="boss-bar-wrap" class="boss-bar-wrap hidden">
+      <div class="boss-bar-head">
+        <span id="boss-name">PARA COUNCILLOR</span>
+        <small id="boss-hp-text">500 / 500</small>
+      </div>
+      <div class="boss-bar"><i id="boss-bar-fill"></i></div>
+    </div>
+
+    <!-- Minimap & Objective -->
+    <section class="hud-right-top">
+      <div class="minimap-wrap">
+        <canvas id="minimap-canvas" width="128" height="128"></canvas>
+        <span class="minimap-label">LIVE</span>
+      </div>
+      <div class="objective-box">
+        <small id="objective-kicker">OBJECTIVE</small>
+        <b id="objective-title">CLEAR THE LANE</b>
+        <span id="objective-dist">SAFE HOUSE · 120 M</span>
+      </div>
+    </section>
+
+    <div class="crosshair" id="crosshair"><i></i></div>
+    <div class="hit-marker" id="hit-marker">✕</div>
+    <div id="wave-banner" class="wave-banner"></div>
+    <div id="toast" class="toast"></div>
+    <div id="story-sub" class="story-sub hidden"></div>
+
+    <!-- Survivor Status -->
+    <section class="status-box" id="status-box">
+      <div class="player-row">
+        <span class="portrait" id="hud-portrait">S</span>
+        <div class="player-meta">
+          <b id="hud-char-name">SUVANKAR</b>
+          <small id="hud-char-role">BRAWLER</small>
+        </div>
+        <div class="ammo-badge">
+          <strong id="hud-ammo">12/48</strong>
+          <small id="hud-grenades">💣 3</small>
+        </div>
+      </div>
+      <div class="bar-row">
+        <span>HP</span>
+        <div class="bar"><i id="health-bar"></i></div>
+        <b id="health-text">100</b>
+      </div>
+      <div class="bar-row">
+        <span>STM</span>
+        <div class="bar stamina"><i id="stamina-bar"></i></div>
+        <b id="stamina-text">100</b>
+      </div>
+    </section>
+
+    <!-- Desktop Key Hints -->
+    <section class="desktop-hints" id="desktop-hints">
+      <div class="hint-pill"><kbd>F</kbd><span>BAT</span></div>
+      <div class="hint-pill"><kbd>C</kbd><span>FIRE</span></div>
+      <div class="hint-pill"><kbd>R</kbd><span>RELOAD</span></div>
+      <div class="hint-pill"><kbd>G</kbd><span>GRENADE</span></div>
+      <div class="hint-pill" id="hint-q"><kbd>Q</kbd><span>SKILL</span></div>
+      <div class="hint-pill" id="hint-e"><kbd>E</kbd><span>USE/SHOP</span></div>
+    </section>
+
+    <!-- Touch / Phone Controls -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div id="joystick-zone" class="joystick-zone">
+        <div id="joystick-base" class="joystick-base">
+          <div id="joystick-knob" class="joystick-knob"></div>
+        </div>
+      </div>
+      <div id="look-zone" class="look-zone"></div>
+      <div class="touch-buttons">
+        <button id="t-interact" class="t-btn t-interact hidden" aria-label="Interact"><span>E</span><small>USE</small></button>
+        <button id="t-jump" class="t-btn t-small t-jump" aria-label="Jump"><span>⤒</span><small>JUMP</small></button>
+        <button id="t-reload" class="t-btn t-small t-reload" aria-label="Reload"><span>↻</span><small>RLD</small></button>
+        <button id="t-grenade" class="t-btn t-med t-grenade" aria-label="Grenade"><span>💣</span><small id="t-grenade-cnt">3</small></button>
+        <button id="t-adrenaline" class="t-btn t-med t-adrenaline" aria-label="Skill"><span>⚡</span><small id="t-adren-cd">Q</small></button>
+        <button id="t-shoot" class="t-btn t-fire" aria-label="Shoot"><span>◎</span><small id="t-ammo-cnt">12</small></button>
+        <button id="t-bat" class="t-btn t-primary" aria-label="Cricket Bat"><span>🏏</span><small>BAT</small></button>
+      </div>
+    </div>
+
+    <div id="lock-hint" class="lock-hint hidden">Click screen to lock mouse look · Press Esc to pause</div>
+
+    <!-- NPC Shop / Crafting Overlay -->
+    <div id="shop-screen" class="overlay hidden">
+      <div class="overlay-card shop-card">
+        <small>দাদার দোকান · NPC SURVIVOR STALL</small>
+        <h2>SUPPLY &amp; CRAFTING</h2>
+        <p id="shop-balance">Available Scrap: ₹0</p>
+        <div id="shop-items" class="shop-items"></div>
+        <button id="shop-close-btn" class="btn-play">← BACK TO FIGHT</button>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pause-screen" class="overlay hidden">
+      <div class="overlay-card">
+        <small id="pause-sub">PAUSED · BEHALA</small>
+        <h2>TAKE A BREATH.</h2>
+        <p>The infected are still waiting in the fog.</p>
+        <button id="resume-btn" class="btn-play">▶ RESUME</button>
+        <div class="overlay-row">
+          <button id="restart-btn" class="btn-secondary">RESTART</button>
+          <button id="lobby-btn" class="btn-secondary">LOBBY</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over / Chapter Complete Overlay -->
+    <div id="gameover-screen" class="overlay hidden">
+      <div class="overlay-card">
+        <small id="end-sub">BEHALA · CH.01</small>
+        <h2 id="end-title">CHAPTER COMPLETE!</h2>
+        <p id="end-copy">You survived the outbreak.</p>
+        <div class="end-stats">
+          <div><small>KILLS</small><b id="end-kills">0</b></div>
+          <div><small>SCORE</small><b id="end-score">0</b></div>
+          <div><small>₹ EARNED</small><b id="end-scrap">0</b></div>
+        </div>
+        <button id="next-btn" class="btn-play hidden">NEXT CHAPTER →</button>
+        <button id="retry-btn" class="btn-play">↻ PLAY AGAIN</button>
+        <button id="end-lobby-btn" class="btn-secondary">BACK TO LOBBY</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
